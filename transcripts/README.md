@@ -12,7 +12,7 @@ The output holds transcript text. Redaction is by pattern and not guaranteed com
 sensitive. The tool never prints transcript text anywhere but stdout of `render`.
 
 Layout: `sources/claude_code.py` (adapter, `read_claude_code(path) -> (events, report)`),
-`redact.py`, `render.py` (format and truncation), `cli.py`. Renderer version: `r1`.
+`redact.py`, `render.py` (format and truncation), `segment.py`, `cli.py`. Renderer version: `r1`.
 Test: `uv run --no-project --with pytest python -m pytest transcripts -q`.
 
 ## Format assumptions
@@ -35,5 +35,12 @@ The model card publishes only four example lines: a `User:` line, an `Agent: Cal
 Skipped records are counted in `skipped` by record type, plus `sidechain`, `meta`,
 `compact_summary` and `invalid_json`. Dropped blocks (thinking, images, unknown types, injected
 user text) are counted in `dropped_blocks`. A user text block that starts with a harness tag
-(`<system-reminder>`, `<command-name>`, ..., `Caveat:`) is dropped whole. Redaction over-matches
+(`<system-reminder>`, `<command-name>`, `<task-notification>`, `<bash-input>`, `[Request interrupted by user`, ..., `Caveat:`) is dropped whole. Redaction over-matches
 on purpose: any `...KEY/TOKEN/SECRET/PASSWORD/PASSWD...` name followed by `=` or `:` loses its value.
+
+## Segments
+
+A long working session has no single outcome, and cutting it to a byte budget removes most of it. `segment.py`
+splits events into one unit per user request: `segments(events, min_events=1) -> list[list[Event]]`. Each
+starts at a user text event and holds everything up to the next one. Render a segment with `render.render(segment)`.
+See `spike/gavel_nano/FINDINGS.md` for how they were used.

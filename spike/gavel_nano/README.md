@@ -35,3 +35,5 @@ The model card's two examples give P(pass) 0.632 and 0.406 (card: 0.63 and 0.41)
 
 Where the time goes at 18.6k tokens (31.7 s, one warm run): full-attention layers 44%, DeltaNet layers 21%
 (the gated delta rule function itself is 9%), MLP 20%, the rest 15%. Single runs on synthetic filler text.
+
+Findings, the llama.cpp result and what to test next: [FINDINGS.md](FINDINGS.md).
