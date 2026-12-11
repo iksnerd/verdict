@@ -15,6 +15,11 @@ _INJECTED_PREFIXES = (
     "<local-command-caveat>",
     "<user-prompt-submit-hook>",
     "Caveat:",
+    "<task-notification>",
+    "<bash-input>",
+    "<bash-stdout>",
+    "<bash-stderr>",
+    "[Request interrupted by user",
 )
 _REMINDER_SPAN = re.compile(r"<system-reminder>.*?</system-reminder>", re.S)
 

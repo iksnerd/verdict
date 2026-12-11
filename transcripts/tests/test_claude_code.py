@@ -109,3 +109,17 @@ def test_malformed_lines_are_counted_not_fatal(tmp_path):
     events, report = read_claude_code(path)
     assert len(events) == 1
     assert report.skipped == {"invalid_json": 2}
+
+
+def test_harness_messages_are_not_user_requests(tmp_path):
+    events, report = read(tmp_path, [
+        user("Fix the Acme bug"),
+        assistant([text_block("Working.")]),
+        user("<task-notification><task-id>a1</task-id></task-notification>"),
+        user("<bash-input>ls</bash-input>"),
+        user("<bash-stdout>out</bash-stdout>"),
+        user("[Request interrupted by user for tool use]"),
+        assistant([text_block("Done.")]),
+    ])
+    assert [e.text for e in events if e.role == "user"] == ["Fix the Acme bug"]
+    assert report.dropped_blocks["injected_text"] == 4
